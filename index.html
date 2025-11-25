@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>AZ-900 Quiz</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f172a;
+      color: #f9fafb;
+      display: flex;
+      min-height: 100vh;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 480px;
+      background: #020617;
+      border-radius: 18px;
+      padding: 20px 18px 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.45);
+      border: 1px solid #1f2937;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .title {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+    .pill {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #022c22;
+      color: #a7f3d0;
+      border: 1px solid #064e3b;
+    }
+    .progress-bar {
+      height: 6px;
+      border-radius: 999px;
+      background: #111827;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0;
+      background: linear-gradient(90deg, #22c55e, #0ea5e9);
+      transition: width 0.2s ease-out;
+    }
+    .question-meta {
+      font-size: 0.9rem;
+      color: #9ca3af;
+      margin-bottom: 6px;
+    }
+    .question-text {
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 14px;
+    }
+    .choices {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      border-radius: 999px;
+      border: 1px solid #1f2937;
+      padding: 10px 12px;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      transition: transform 0.06s ease-out, box-shadow 0.06s ease-out, border-color 0.1s;
+    }
+    .choice-btn span.label {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 1px solid #4b5563;
+      font-size: 0.8rem;
+    }
+    .choice-btn span.text {
+      flex: 1;
+      white-space: normal;
+    }
+    .choice-btn:active {
+      transform: scale(0.98);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.5);
+    }
+    .choice-btn.selected {
+      border-color: #38bdf8;
+      background: radial-gradient(circle at top left, #0f766e33, #020617);
+    }
+    .choice-btn.correct {
+      border-color: #22c55e;
+      background: radial-gradient(circle at top left, #16653433, #020617);
+    }
+    .choice-btn.incorrect {
+      border-color: #f97373;
+      background: radial-gradient(circle at top left, #7f1d1d33, #020617);
+    }
+    .feedback {
+      min-height: 22px;
+      font-size: 0.9rem;
+      margin-bottom: 10px;
+    }
+    .feedback.correct {
+      color: #6ee7b7;
+    }
+    .feedback.incorrect {
+      color: #fecaca;
+    }
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .score {
+      font-size: 0.85rem;
+      color: #9ca3af;
+    }
+    .primary-btn, .secondary-btn {
+      border-radius: 999px;
+      padding: 9px 16px;
+      font-size: 0.9rem;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .primary-btn {
+      background: linear-gradient(135deg, #22c55e, #0ea5e9);
+      color: #020617;
+      font-weight: 600;
+    }
+    .primary-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+    .secondary-btn {
+      background: transparent;
+      color: #9ca3af;
+      border: 1px solid #374151;
+    }
+    .hidden {
+      display: none;
+    }
+    .summary {
+      text-align: left;
+      margin-top: 8px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+    .summary strong {
+      font-size: 1.05rem;
+    }
+    @media (max-width: 400px) {
+      .app {
+        padding: 16px 14px 20px;
+      }
+      .title {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="title">AZ-900 Quiz</div>
+      <div class="pill" id="topicLabel">Cloud concepts</div>
+    </div>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="question-meta" id="questionMeta">Question 1 of 38</div>
+    <div class="question-text" id="questionText">
+      Loading question...
+    </div>
+
+    <div class="choices" id="choicesContainer"></div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div id="summaryContainer" class="summary hidden"></div>
+
+    <div class="footer">
+      <div class="score" id="scoreText">Score: 0 / 0</div>
+      <div>
+        <button class="secondary-btn hidden" id="restartBtn">↺ Restart</button>
+        <button class="primary-btn" id="nextBtn" disabled>Next ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      // --- Cloud Concepts ---
+      {
+        topic: "Cloud concepts",
+        text: "What is cloud computing?",
+        options: [
+          "Renting computing resources over the internet",
+          "Installing hardware in your office",
+          "Hosting only email services",
+          "A backup solution only"
+        ],
+        correctIndex: 0
+      },
+      {
+        topic: "Cloud concepts",
+        text: "What does the shared responsibility model describe?",
+        options: [
+          "How users share files",
+          "Security responsibilities between provider and customer",
+          "How billing is calculated",
+          "How data is backed up automatically"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Cloud concepts",
+        text: "In a SaaS model, what is the customer still responsible for?",
+        options: [
+          "Physical datacenter security",
+          "Application updates",
+          "Data and access management",
+          "Virtual machine patching"
+        ],
+        correctIndex: 2
+      },
+      {
+        topic: "Cloud concepts",
+        text: "Which describes a public cloud?",
+        options: [
+          "Runs entirely on-premises",
+          "Owned and operated by a third-party provider",
+          "Only used for government workloads",
+          "Requires customer-owned hardware"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Cloud concepts",
+        text: "Which cloud model best fits strict regulation plus legacy systems?",
+        options: [
+          "Public",
+          "Private",
+          "Hybrid",
+          "SaaS"
+        ],
+        correctIndex: 2
+      },
+      {
+        topic: "Cloud concepts",
+        text: "A company wants to keep most workloads on-premises but burst to the cloud in peak times. Which model?",
+        options: [
+          "Public",
+          "Private",
+          "Hybrid",
+          "SaaS"
+        ],
+        correctIndex: 2
+      },
+      {
+        topic: "Cloud concepts",
+        text: "What is a key benefit of consumption-based pricing?",
+        options: [
+          "Pay a fixed price forever",
+          "Pay only for what you use",
+          "Requires no monitoring",
+          "Hardware upgrades are required"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Cloud concepts",
+        text: "What is pay-as-you-go?",
+        options: [
+          "Pre-paying for physical hardware",
+          "Paying only for active running resources",
+          "A free tier with unlimited use",
+          "A subscription fee regardless of use"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Cloud concepts",
+        text: "Which action helps reduce pay-as-you-go costs?",
+        options: [
+          "Use more virtual machines",
+          "Keep all workloads always running",
+          "Shut down unused resources",
+          "Run everything in the most expensive region"
+        ],
+        correctIndex: 2
+      },
+
+      // --- Azure Architecture & Services ---
+      {
+        topic: "Azure architecture",
+        text: "What is an Azure Region?",
+        options: [
+          "A single physical datacenter",
+          "A set of datacenters deployed within a specific area",
+          "A billing zone",
+          "A virtual network boundary"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Azure architecture",
+        text: "What are Availability Zones?",
+        options: [
+          "Tools for monitoring VMs",
+          "Physically separate datacenters in a region",
+          "Backup regions used only in disasters",
+          "Security permissions"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Azure architecture",
+        text: "What is the purpose of a resource group?",
+        options: [
+          "Billing only",
+          "Logical container for managing resources",
+          "Storage replication",
+          "Network security"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Compute & networking",
+        text: "What is Azure Functions?",
+        options: [
+          "A virtual machine service",
+          "Event-driven serverless compute",
+          "A database platform",
+          "Container orchestration"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Compute & networking",
+        text: "What do Virtual Machine Scale Sets (VMSS) provide?",
+        options: [
+          "Single-VM deployment",
+          "Auto-scaling VM instances",
+          "Database storage",
+          "Private networks only"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Compute & networking",
+        text: "What is a Virtual Network (VNet)?",
+        options: [
+          "A cloud backup service",
+          "An isolation boundary for Azure resources",
+          "A monitoring tool",
+          "A domain service"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Compute & networking",
+        text: "What does a private endpoint provide?",
+        options: [
+          "Public internet access",
+          "Network isolation inside a VNet",
+          "Faster storage",
+          "Free bandwidth"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Storage",
+        text: "Azure Blob Storage is best suited for:",
+        options: [
+          "File shares for lift-and-shift",
+          "Structured tables",
+          "Large unstructured objects",
+          "Message queues"
+        ],
+        correctIndex: 2
+      },
+      {
+        topic: "Storage",
+        text: "When should you use the Archive storage tier?",
+        options: [
+          "When data is accessed daily",
+          "When data requires instant retrieval",
+          "When data is rarely accessed",
+          "When you need high-performance compute"
+        ],
+        correctIndex: 2
+      },
+      {
+        topic: "Storage",
+        text: "What does ZRS stand for?",
+        options: [
+          "Zero Resilience Storage",
+          "Zone-Redundant Storage",
+          "Zonal Replication Service",
+          "Zoned Resource Storage"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Storage",
+        text: "Which tool is commonly used to copy data to Azure Storage?",
+        options: [
+          "MS Paint",
+          "AzCopy",
+          "Notepad",
+          "Outlook Sync"
+        ],
+        correctIndex: 1
+      },
+
+      // --- Identity & Security ---
+      {
+        topic: "Identity & security",
+        text: "Microsoft Entra ID (Azure AD) is used for:",
+        options: [
+          "Virtual machine scaling",
+          "Identity and access management",
+          "Storage redundancy",
+          "Database management"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Identity & security",
+        text: "Multi-factor authentication (MFA) improves security by:",
+        options: [
+          "Allowing a single login only",
+          "Requiring two or more authentication methods",
+          "Disabling passwords completely",
+          "Backing up data"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Identity & security",
+        text: "B2B collaboration in Entra ID allows:",
+        options: [
+          "Only internal accounts",
+          "External users to access your resources",
+          "Blocking all external users",
+          "Creating backup domains"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Identity & security",
+        text: "Role-Based Access Control (RBAC) controls:",
+        options: [
+          "Costs",
+          "Log retention",
+          "Data residency",
+          "Resource access permissions"
+        ],
+        correctIndex: 3
+      },
+      {
+        topic: "Identity & security",
+        text: "Microsoft Defender for Cloud primarily provides:",
+        options: [
+          "Virtual machine snapshots",
+          "Security posture management and recommendations",
+          "Billing reports",
+          "Software installation"
+        ],
+        correctIndex: 1
+      },
+
+      // --- Management & Governance ---
+      {
+        topic: "Management & governance",
+        text: "Which factors drive Azure costs?",
+        options: [
+          "User passwords",
+          "Compute, storage, bandwidth",
+          "Colour theme in Azure Portal",
+          "Number of admin accounts"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "The Azure Pricing Calculator is used to:",
+        options: [
+          "Monitor VM health",
+          "Estimate workload costs",
+          "Reset passwords",
+          "Create virtual networks"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Tags in Azure are primarily used for:",
+        options: [
+          "Security only",
+          "Cost tracking and organisation",
+          "Creating VMs",
+          "Enabling backup"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Azure Policy is used to:",
+        options: [
+          "Block billing",
+          "Enforce organisational standards and compliance",
+          "Create virtual machines",
+          "Provide DNS services"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Resource locks in Azure prevent:",
+        options: [
+          "Networking",
+          "Accidental deletion or modification",
+          "Log collection",
+          "Identity access"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Microsoft Purview helps with:",
+        options: [
+          "Cost optimisation",
+          "Data governance and compliance",
+          "Monitoring VM performance",
+          "Deploying resources"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Azure CLI is mainly used for:",
+        options: [
+          "Command-line resource management",
+          "VM monitoring only",
+          "Building websites",
+          "Office automation"
+        ],
+        correctIndex: 0
+      },
+      {
+        topic: "Management & governance",
+        text: "Azure Arc enables:",
+        options: [
+          "Managing on-premises and multi-cloud resources from Azure",
+          "Email management",
+          "GPU acceleration",
+          "Storage encryption"
+        ],
+        correctIndex: 0
+      },
+      {
+        topic: "Management & governance",
+        text: "ARM templates are used to define:",
+        options: [
+          "User passwords",
+          "Infrastructure as Code definitions",
+          "Monitoring alerts",
+          "VM snapshots"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Management & governance",
+        text: "Azure Resource Manager (ARM) controls:",
+        options: [
+          "Resource provisioning and management",
+          "On-premises servers",
+          "Email setups",
+          "Licensing only"
+        ],
+        correctIndex: 0
+      },
+
+      // --- Monitoring ---
+      {
+        topic: "Monitoring",
+        text: "Azure Advisor provides:",
+        options: [
+          "Billing alerts only",
+          "Best-practice recommendations for cost, security, performance",
+          "DNS services",
+          "Domain join"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Monitoring",
+        text: "Azure Service Health helps you monitor:",
+        options: [
+          "Only VM performance",
+          "Azure service outages and issues",
+          "Office 365 licences",
+          "Network firewall rules"
+        ],
+        correctIndex: 1
+      },
+      {
+        topic: "Monitoring",
+        text: "Azure Monitor includes which feature?",
+        options: [
+          "A paint editor",
+          "Log Analytics and Application Insights",
+          "SQL migration only",
+          "VM resizing tools"
+        ],
+        correctIndex: 1
+      }
+    ];
+
+    const questionTextEl = document.getElementById("questionText");
+    const choicesContainerEl = document.getElementById("choicesContainer");
+    const feedbackEl = document.getElementById("feedback");
+    const nextBtn = document.getElementById("nextBtn");
+    const restartBtn = document.getElementById("restartBtn");
+    const scoreTextEl = document.getElementById("scoreText");
+    const questionMetaEl = document.getElementById("questionMeta");
+    const progressFillEl = document.getElementById("progressFill");
+    const topicLabelEl = document.getElementById("topicLabel");
+    const summaryContainerEl = document.getElementById("summaryContainer");
+
+    let currentIndex = 0;
+    let selectedIndex = null;
+    let score = 0;
+    let answeredCount = 0;
+    let answeredThisQuestion = false;
+
+    const optionLabels = ["A", "B", "C", "D"];
+
+    function renderQuestion() {
+      const q = questions[currentIndex];
+      questionTextEl.textContent = q.text;
+      topicLabelEl.textContent = q.topic;
+      questionMetaEl.textContent = `Question ${currentIndex + 1} of ${questions.length}`;
+      feedbackEl.textContent = "";
+      feedbackEl.className = "feedback";
+      summaryContainerEl.classList.add("hidden");
+      choicesContainerEl.innerHTML = "";
+      selectedIndex = null;
+      answeredThisQuestion = false;
+      nextBtn.disabled = true;
+      restartBtn.classList.add("hidden");
+
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "choice-btn";
+        btn.dataset.index = i;
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "label";
+        labelSpan.textContent = optionLabels[i] || String.fromCharCode(65 + i);
+
+        const textSpan = document.createElement("span");
+        textSpan.className = "text";
+        textSpan.textContent = opt;
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener("click", () => handleChoiceClick(i));
+        choicesContainerEl.appendChild(btn);
+      });
+
+      updateProgress();
+      updateScoreText();
+    }
+
+    function handleChoiceClick(index) {
+      if (answeredThisQuestion) return;
+
+      selectedIndex = index;
+      const q = questions[currentIndex];
+      const buttons = Array.from(document.querySelectorAll(".choice-btn"));
+
+      buttons.forEach((btn) => {
+        btn.classList.remove("selected", "correct", "incorrect");
+      });
+
+      const selectedBtn = buttons[index];
+      selectedBtn.classList.add("selected");
+
+      answeredThisQuestion = true;
+      answeredCount++;
+
+      if (index === q.correctIndex) {
+        score++;
+        feedbackEl.textContent = "✅ Correct";
+        feedbackEl.classList.add("correct");
+        selectedBtn.classList.remove("selected");
+        selectedBtn.classList.add("correct");
+      } else {
+        feedbackEl.textContent = `❌ Incorrect. Correct answer: ${optionLabels[q.correctIndex]}.`;
+        feedbackEl.classList.add("incorrect");
+        selectedBtn.classList.remove("selected");
+        selectedBtn.classList.add("incorrect");
+        buttons[q.correctIndex].classList.add("correct");
+      }
+
+      updateScoreText();
+      nextBtn.disabled = false;
+    }
+
+    function updateScoreText() {
+      scoreTextEl.textContent = `Score: ${score} / ${answeredCount}`;
+    }
+
+    function updateProgress() {
+      const percent = ((currentIndex) / questions.length) * 100;
+      progressFillEl.style.width = `${percent}%`;
+    }
+
+    function showSummary() {
+      const percent = Math.round((score / questions.length) * 100);
+      summaryContainerEl.innerHTML = `
+        <p><strong>Finished! 🎉</strong></p>
+        <p>You scored <strong>${score} / ${questions.length}</strong> (${percent}%).</p>
+        <p style="margin-top:4px;">
+          Quick tip: aim for 80%+ here and you’re in a good place for AZ-900 fundamentals.
+        </p>
+      `;
+      summaryContainerEl.classList.remove("hidden");
+      feedbackEl.textContent = "";
+      nextBtn.textContent = "Done";
+      nextBtn.disabled = true;
+      restartBtn.classList.remove("hidden");
+    }
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+        if (currentIndex === questions.length - 1) {
+          nextBtn.textContent = "Finish";
+        }
+      } else {
+        // End of quiz
+        updateProgress();
+        progressFillEl.style.width = "100%";
+        showSummary();
+      }
+    });
+
+    restartBtn.addEventListener("click", () => {
+      currentIndex = 0;
+      score = 0;
+      answeredCount = 0;
+      nextBtn.textContent = "Next ▶";
+      renderQuestion();
+    });
+
+    // Init
+    renderQuestion();
+
+    // Register service worker
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("service-worker.js").catch((err) => {
+          console.warn("Service worker registration failed", err);
+        });
+      });
+    }
+  </script>
+</body>
+</html>
